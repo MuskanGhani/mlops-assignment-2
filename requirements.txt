@@ -1,0 +1,6 @@
+pip~=25.2
+torch
+torchvision
+fastapi
+uvicorn
+pytest
