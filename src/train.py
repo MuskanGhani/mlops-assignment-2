@@ -1,32 +1,23 @@
-import torch
-import torch.nn as nn
-import torch.optim as optim
-from src.model import SimpleCNN
-from src.data_loader import get_data
-from src.utils import save_model
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
+import joblib
+import os
 
-def train_model(epochs=1, lr=0.001):
-    train_loader, test_loader = get_data()
+DATA_PATH = "data/dataset.csv"
+MODEL_DIR = "models"
+MODEL_PATH = os.path.join(MODEL_DIR, "model.pkl")
 
-    model = SimpleCNN()
-    criterion = nn.CrossEntropyLoss()
-    optimizer = optim.Adam(model.parameters(), lr=lr)
+def train():
+    df = pd.read_csv(DATA_PATH)
+    X = df[["feature1", "feature2"]]
+    y = df["label"]
 
-    model.train()
-    for epoch in range(epochs):
-        total_loss = 0
-        for images, labels in train_loader:
-            optimizer.zero_grad()
-            outputs = model(images)
-            loss = criterion(outputs, labels)
-            loss.backward()
-            optimizer.step()
-            total_loss += loss.item()
+    model = LogisticRegression()
+    model.fit(X, y)
 
-        print(f"Epoch {epoch+1}, Loss: {total_loss:.4f}")
-
-    save_model(model)
-    print("Model saved to models/model.pth")
+    os.makedirs(MODEL_DIR, exist_ok=True)
+    joblib.dump(model, MODEL_PATH)
+    print("Model saved at", MODEL_PATH)
 
 if __name__ == "__main__":
-    train_model()
+    train()
